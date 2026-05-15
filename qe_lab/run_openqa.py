@@ -28,7 +28,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--ks", default="5,20,100")
     parser.add_argument("--mrr_k", type=int, default=10)
     parser.add_argument("--ndcg_k", type=int, default=10)
-    parser.add_argument("--llm_provider", default="echo", choices=["echo", "openai", "vllm"])
+    parser.add_argument("--llm_provider", default="echo", choices=["echo", "hf", "huggingface", "openai", "vllm"])
     parser.add_argument("--llm_model")
     parser.add_argument("--tensor_parallel_size", type=int, default=1)
     parser.add_argument("--doc_struct", default="")
@@ -93,4 +93,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

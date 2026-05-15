@@ -21,6 +21,24 @@ OpenQA retrieval experiments.
 Use `--llm_provider echo` and `--in_memory_bm25` only for checking that the
 pipeline works on a tiny local file. It is not a reproduction setting.
 
+## Tiny local POC
+
+Run a small Hugging Face model on tiny checked-in documents:
+
+```bash
+bash examples/openqa_poc_tiny.sh
+```
+
+This uses:
+
+- `examples/poc_qa.tsv`
+- `examples/poc_passages.tsv`
+- `--in_memory_bm25`
+- `--llm_provider hf --llm_model sshleifer/tiny-gpt2`
+
+If you only want to verify the retrieval pipeline without loading a model,
+switch the provider to `echo`.
+
 ## Reproduction-style run
 
 ```bash

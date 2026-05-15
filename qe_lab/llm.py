@@ -40,6 +40,41 @@ class OpenAILLM:
 
 
 @dataclass
+class HuggingFaceLLM:
+    """Small local Hugging Face causal LM provider for CPU-friendly POCs."""
+
+    model: str = "sshleifer/tiny-gpt2"
+
+    def __post_init__(self) -> None:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self._torch = torch
+        self._tokenizer = AutoTokenizer.from_pretrained(self.model)
+        self._model = AutoModelForCausalLM.from_pretrained(self.model)
+        self._model.eval()
+        if self._tokenizer.pad_token_id is None:
+            self._tokenizer.pad_token = self._tokenizer.eos_token
+
+    def generate(self, prompt: str, *, n: int = 1, temperature: float = 0.2, max_tokens: int = 256) -> list[str]:
+        encoded = self._tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
+        do_sample = temperature > 0
+        outputs: list[str] = []
+        with self._torch.no_grad():
+            for _ in range(n):
+                generated = self._model.generate(
+                    **encoded,
+                    do_sample=do_sample,
+                    temperature=max(temperature, 1e-5) if do_sample else None,
+                    max_new_tokens=max_tokens,
+                    pad_token_id=self._tokenizer.pad_token_id,
+                )
+                new_tokens = generated[0, encoded["input_ids"].shape[-1] :]
+                outputs.append(self._tokenizer.decode(new_tokens, skip_special_tokens=True).strip())
+        return outputs
+
+
+@dataclass
 class VLLMLLM:
     model_path: str
     tensor_parallel_size: int = 1
@@ -67,9 +102,10 @@ def build_llm(provider: str, model: str | None = None, tensor_parallel_size: int
         return EchoLLM()
     if provider == "openai":
         return OpenAILLM(model=model or "gpt-4o")
+    if provider in {"hf", "huggingface"}:
+        return HuggingFaceLLM(model=model or "sshleifer/tiny-gpt2")
     if provider == "vllm":
         if not model:
             raise ValueError("--llm_model is required when --llm_provider=vllm")
         return VLLMLLM(model_path=model, tensor_parallel_size=tensor_parallel_size)
     raise ValueError(f"Unsupported LLM provider: {provider}")
-

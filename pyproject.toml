@@ -6,4 +6,6 @@ dependencies = [
     "faiss-cpu>=1.13.2",
     "numpy>=2.4.4",
     "pyserini>=1.6.0",
+    "torch>=2.12.0",
+    "transformers>=5.8.1",
 ]
