@@ -7,7 +7,7 @@ from pathlib import Path
 from .data import read_openqa, read_passages
 from .llm import build_llm
 from .methods import MethodConfig, run_method
-from .metrics import recall_at_k
+from .metrics import compute_metrics
 from .retrievers import InMemoryBM25Retriever, PyseriniBM25Retriever
 
 
@@ -26,6 +26,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--num_expansions", type=int, default=3)
     parser.add_argument("--max_examples", type=int)
     parser.add_argument("--ks", default="5,20,100")
+    parser.add_argument("--mrr_k", type=int, default=10)
+    parser.add_argument("--ndcg_k", type=int, default=10)
     parser.add_argument("--llm_provider", default="echo", choices=["echo", "openai", "vllm"])
     parser.add_argument("--llm_model")
     parser.add_argument("--tensor_parallel_size", type=int, default=1)
@@ -79,7 +81,9 @@ def main() -> None:
             print(f"Processed {i}/{len(examples)}")
 
     ks = [int(k) for k in args.ks.split(",") if k.strip()]
-    metrics = recall_at_k(examples, ranked_ids, passages, ks)
+    metrics = compute_metrics(
+        examples, ranked_ids, passages, ks, mrr_k=args.mrr_k, ndcg_k=args.ndcg_k
+    )
 
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))

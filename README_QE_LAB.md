@@ -77,4 +77,3 @@ the workspace, implement:
 4. document-based relation filtering.
 5. document triple construction.
 6. knowledge-aware expansion and final retrieval.
-
